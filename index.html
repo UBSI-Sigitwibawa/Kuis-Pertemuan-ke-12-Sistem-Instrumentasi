@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis Sistem Instrumentasi — Pertemuan 12</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root {
+    --navy: #0D1B2A;
+    --navy-mid: #162336;
+    --navy-light: #1E3048;
+    --orange: #E8601C;
+    --orange-light: #F27840;
+    --cyan: #4CC9F0;
+    --white: #F0F4F8;
+    --gray: #8BA3BE;
+    --correct: #2ECC71;
+    --wrong: #E74C3C;
+    --border: rgba(76,201,240,0.2);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--navy-mid);
+    border-bottom: 2px solid var(--orange);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--orange);
+    background: rgba(232,96,28,0.12);
+    border: 1px solid rgba(232,96,28,0.4);
+    padding: 3px 9px;
+    border-radius: 3px;
+    letter-spacing: 1px;
+  }
+  .header-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: 0.3px;
+  }
+  .header-sub {
+    font-size: 12px;
+    color: var(--gray);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .header-progress {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .progress-bar-wrap {
+    width: 160px;
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--orange), var(--cyan));
+    border-radius: 3px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+  .progress-text {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--cyan);
+    white-space: nowrap;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ── IDENTITY SCREEN ── */
+  .identity-wrap {
+    max-width: 540px;
+    margin: 60px auto;
+    padding: 0 24px;
+  }
+  .identity-hero {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  .identity-hero h1 {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.25;
+    margin-bottom: 10px;
+  }
+  .identity-hero h1 span { color: var(--orange); }
+  .identity-hero p {
+    color: var(--gray);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .blueprint-icon {
+    width: 64px;
+    height: 64px;
+    background: linear-gradient(135deg, var(--navy-light), var(--navy-mid));
+    border: 2px solid var(--orange);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    margin: 0 auto 20px;
+  }
+
+  .form-card {
+    background: var(--navy-mid);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+  }
+  .form-card h2 {
+    font-size: 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--cyan);
+    letter-spacing: 1px;
+    margin-bottom: 24px;
+    text-transform: uppercase;
+  }
+  .form-group { margin-bottom: 20px; }
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--gray);
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin-bottom: 7px;
+  }
+  .form-group input {
+    width: 100%;
+    background: var(--navy);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 7px;
+    padding: 11px 14px;
+    color: var(--white);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 15px;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .form-group input:focus { border-color: var(--cyan); }
+  .form-group input::placeholder { color: rgba(255,255,255,0.25); }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  .alert-box {
+    background: rgba(232,96,28,0.1);
+    border: 1px solid rgba(232,96,28,0.4);
+    border-radius: 7px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--orange-light);
+    margin-bottom: 24px;
+    line-height: 1.5;
+  }
+  .alert-box strong { display: block; margin-bottom: 2px; }
+
+  .btn-start {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--orange), var(--orange-light));
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .btn-start:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-start:active { transform: translateY(0); }
+
+  /* ── QUIZ SCREEN ── */
+  .quiz-wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 36px 24px 80px;
+  }
+  .question-card {
+    background: var(--navy-mid);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 32px;
+    margin-bottom: 0;
+  }
+  .q-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .q-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--orange);
+    background: rgba(232,96,28,0.12);
+    border: 1px solid rgba(232,96,28,0.3);
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+  }
+  .q-topic {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--gray);
+    letter-spacing: 0.5px;
+  }
+  .q-text {
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.6;
+    margin-bottom: 24px;
+    color: var(--white);
+  }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+
+  .option-btn {
+    background: var(--navy);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 13px 16px;
+    color: var(--white);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    transition: all 0.2s;
+    line-height: 1.5;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--cyan);
+    background: rgba(76,201,240,0.06);
+  }
+  .option-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--cyan);
+    min-width: 20px;
+    margin-top: 1px;
+  }
+  .option-btn.correct {
+    border-color: var(--correct);
+    background: rgba(46,204,113,0.1);
+  }
+  .option-btn.correct .option-label { color: var(--correct); }
+  .option-btn.wrong {
+    border-color: var(--wrong);
+    background: rgba(231,76,60,0.1);
+  }
+  .option-btn.wrong .option-label { color: var(--wrong); }
+  .option-btn:disabled { cursor: default; }
+
+  .feedback-box {
+    margin-top: 18px;
+    padding: 14px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.55;
+    display: none;
+  }
+  .feedback-box.correct-fb {
+    background: rgba(46,204,113,0.08);
+    border: 1px solid rgba(46,204,113,0.3);
+    color: #7DEFA3;
+  }
+  .feedback-box.wrong-fb {
+    background: rgba(231,76,60,0.08);
+    border: 1px solid rgba(231,76,60,0.3);
+    color: #F5A0A0;
+  }
+  .feedback-box.show { display: block; }
+  .feedback-box strong { display: block; margin-bottom: 4px; font-size: 14px; }
+
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 24px;
+    gap: 12px;
+  }
+  .btn-nav {
+    padding: 11px 28px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: transparent;
+    color: var(--gray);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-nav:hover { border-color: var(--cyan); color: var(--cyan); }
+  .btn-nav.primary {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: white;
+  }
+  .btn-nav.primary:hover { background: var(--orange-light); border-color: var(--orange-light); }
+  .btn-nav:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .score-chip {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--cyan);
+  }
+
+  /* ── RESULT SCREEN ── */
+  .result-wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+  .result-card {
+    background: var(--navy-mid);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 40px;
+    text-align: center;
+  }
+  .result-grade {
+    font-size: 80px;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .result-grade.A { color: #2ECC71; }
+  .result-grade.B { color: #4CC9F0; }
+  .result-grade.C { color: #F39C12; }
+  .result-grade.D { color: #E67E22; }
+  .result-grade.E { color: #E74C3C; }
+
+  .result-score-text {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    color: var(--gray);
+    margin-bottom: 24px;
+  }
+  .result-score-text span { color: var(--white); font-size: 18px; }
+
+  .result-identity {
+    background: var(--navy);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    text-align: left;
+    font-size: 13px;
+    line-height: 2;
+  }
+  .result-identity span { color: var(--gray); font-family: 'IBM Plex Mono', monospace; display: inline-block; width: 70px; }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .stat-box {
+    background: var(--navy);
+    border-radius: 8px;
+    padding: 14px;
+  }
+  .stat-box .val {
+    font-size: 24px;
+    font-weight: 700;
+    display: block;
+  }
+  .stat-box .lbl {
+    font-size: 11px;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--gray);
+    letter-spacing: 0.5px;
+  }
+  .stat-box.c-correct .val { color: var(--correct); }
+  .stat-box.c-wrong .val { color: var(--wrong); }
+  .stat-box.c-pct .val { color: var(--cyan); }
+
+  .btn-pdf {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--orange), var(--orange-light));
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    transition: opacity 0.2s;
+    margin-bottom: 10px;
+  }
+  .btn-pdf:hover { opacity: 0.9; }
+
+  .review-section { margin-top: 32px; text-align: left; }
+  .review-section h3 {
+    font-size: 13px;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--cyan);
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+  .review-item {
+    background: var(--navy);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    border-left: 3px solid transparent;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .review-item.r-correct { border-color: var(--correct); }
+  .review-item.r-wrong { border-color: var(--wrong); }
+  .review-item .r-q { font-weight: 600; margin-bottom: 6px; color: var(--white); }
+  .review-item .r-ans { color: var(--gray); }
+  .review-item .r-ans span { font-weight: 600; }
+  .review-item .r-ans .ok { color: var(--correct); }
+  .review-item .r-ans .bad { color: var(--wrong); }
+
+  /* ── BLOCKED SCREEN ── */
+  .blocked-wrap {
+    max-width: 440px;
+    margin: 80px auto;
+    padding: 0 24px;
+    text-align: center;
+  }
+  .blocked-icon { font-size: 56px; margin-bottom: 16px; }
+  .blocked-wrap h2 { font-size: 22px; margin-bottom: 10px; }
+  .blocked-wrap p { color: var(--gray); font-size: 14px; line-height: 1.6; }
+
+  @media (max-width: 600px) {
+    .form-row { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: 1fr; }
+    .header { padding: 12px 16px; }
+    .header-progress { display: none; }
+    .quiz-wrap, .result-wrap { padding: 20px 14px 60px; }
+    .question-card { padding: 20px; }
+    .result-card { padding: 24px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div>
+    <div class="header-badge">MODULE 12</div>
+  </div>
+  <div>
+    <div class="header-title">Sistem Instrumentasi</div>
+    <div class="header-sub">Transduser Elektromekanis</div>
+  </div>
+  <div class="header-progress">
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+    <div class="progress-text" id="progressText">0 / 30</div>
+  </div>
+</div>
+
+<!-- BLOCKED SCREEN -->
+<div class="screen" id="screen-blocked">
+  <div class="blocked-wrap">
+    <div class="blocked-icon">🔒</div>
+    <h2>Kuis Sudah Dikerjakan</h2>
+    <p>Kuis ini hanya dapat dikerjakan <strong>satu kali</strong>. Data Anda sudah tercatat. Hubungi dosen jika ada masalah.</p>
+  </div>
+</div>
+
+<!-- IDENTITY SCREEN -->
+<div class="screen" id="screen-identity">
+  <div class="identity-wrap">
+    <div class="identity-hero">
+      <div class="blueprint-icon">📡</div>
+      <h1>Kuis <span>Pertemuan 12</span><br>Transduser Elektromekanis</h1>
+      <p>Sensor Perpindahan, Posisi, dan Jarak<br>Universitas Bina Sarana Informatika</p>
+    </div>
+    <div class="form-card">
+      <h2>Data Mahasiswa</h2>
+      <div class="form-group">
+        <label>Nama Lengkap</label>
+        <input type="text" id="inp-nama" placeholder="Masukkan nama lengkap Anda" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>NIM</label>
+          <input type="text" id="inp-nim" placeholder="12345678" />
+        </div>
+        <div class="form-group">
+          <label>Kelas</label>
+          <input type="text" id="inp-kelas" placeholder="Contoh: 17.6A.24" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Tanggal</label>
+        <input type="date" id="inp-tanggal" />
+      </div>
+      <div class="alert-box">
+        <strong>⚠ Perhatian Penting</strong>Kuis ini hanya dapat dikerjakan <strong>satu kali</strong>. Setelah dimulai, tidak dapat diulang. Pastikan data Anda benar sebelum melanjutkan.
+      </div>
+      <button class="btn-start" onclick="startQuiz()">Mulai Kuis →</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div class="screen" id="screen-quiz">
+  <div class="quiz-wrap">
+    <div class="question-card">
+      <div class="q-meta">
+        <span class="q-num" id="qNum">SOAL 01</span>
+        <span class="q-topic" id="qTopic"></span>
+      </div>
+      <div class="q-text" id="qText"></div>
+      <div class="options" id="qOptions"></div>
+      <div class="feedback-box" id="qFeedback"></div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-nav" id="btnPrev" onclick="navigate(-1)">← Sebelumnya</button>
+      <span class="score-chip" id="scoreChip">✓ 0 benar</span>
+      <button class="btn-nav primary" id="btnNext" onclick="navigate(1)">Berikutnya →</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div class="screen" id="screen-result">
+  <div class="result-wrap">
+    <div class="result-card">
+      <div class="result-grade" id="resGrade">A</div>
+      <div class="result-score-text">Nilai: <span id="resScore">0</span> &nbsp;|&nbsp; <span id="resPct">0%</span></div>
+      <div class="result-identity" id="resIdentity"></div>
+      <div class="stats-row">
+        <div class="stat-box c-correct"><span class="val" id="resCorrect">0</span><span class="lbl">BENAR</span></div>
+        <div class="stat-box c-wrong"><span class="val" id="resWrong">0</span><span class="lbl">SALAH</span></div>
+        <div class="stat-box c-pct"><span class="val" id="resPctStat">0%</span><span class="lbl">SKOR</span></div>
+      </div>
+      <button class="btn-pdf" onclick="exportPDF()">⬇ Unduh Hasil (PDF)</button>
+      <div class="review-section">
+        <h3>// Review Jawaban</h3>
+        <div id="reviewList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── SOAL ──────────────────────────────────────────────────────────────────────
+const questions = [
+  {
+    topic: "Konsep Dasar",
+    q: "Apa yang dimaksud dengan 'Perpindahan (Displacement)' dalam konteks sensor?",
+    opts: ["Lokasi absolut suatu objek berdasarkan titik referensi","Jumlah pergerakan total jarak linier atau rotasi dari posisi awal","Deteksi keberadaan objek tanpa kontak fisik","Perubahan kecepatan objek terhadap waktu"],
+    ans: 1,
+    exp: "Perpindahan (Displacement) mengukur jumlah pergerakan, yaitu total jarak linier atau rotasi yang ditempuh suatu benda dari posisi awalnya, bukan posisi absolutnya."
+  },
+  {
+    topic: "Konsep Dasar",
+    q: "Sensor Jarak (Proximity) berbeda dengan sensor posisi karena...",
+    opts: ["Mengukur posisi absolut objek secara presisi","Memerlukan kontak fisik dengan objek target","Memicu sinyal saat benda masuk jarak kritis tertentu tanpa kontak fisik","Hanya bekerja pada objek yang bergerak cepat"],
+    ans: 2,
+    exp: "Sensor Jarak (Proximity) adalah bentuk khusus sensor posisi yang digunakan untuk mendeteksi ambang batas (threshold) — memicu sinyal saat benda masuk ke dalam jarak kritis tertentu, tanpa kontak fisik."
+  },
+  {
+    topic: "Taksonomi Sensor",
+    q: "Prinsip kerja Potensiometer sebagai sensor termasuk dalam kategori...",
+    opts: ["Prinsip Kapasitif","Prinsip Induktif & Magnetik","Prinsip Resistif","Prinsip Optik"],
+    ans: 2,
+    exp: "Potensiometer (baik tipe Geser maupun Putar) dan Strain Gauge (Foil/Semikonduktor) termasuk dalam kategori sensor Prinsip Resistif yang memanfaatkan perubahan resistansi."
+  },
+  {
+    topic: "Taksonomi Sensor",
+    q: "LVDT (Linear Variable Differential Transformer) termasuk dalam kelompok sensor...",
+    opts: ["Prinsip Resistif","Prinsip Kapasitif","Prinsip Optik","Prinsip Induktif & Magnetik"],
+    ans: 3,
+    exp: "LVDT termasuk dalam kelompok sensor Prinsip Induktif & Magnetik, bersama dengan Proximity Induktif dan Arus Eddy, karena memanfaatkan fenomena induksi elektromagnetik."
+  },
+  {
+    topic: "Potensiometer",
+    q: "Pada sensor potensiometer, tegangan keluaran (Vout) berbanding lurus dengan...",
+    opts: ["Frekuensi sinyal input","Sudut atau jarak perpindahan slider","Impedansi beban yang terpasang","Suhu lingkungan sekitar sensor"],
+    ans: 1,
+    exp: "Mekanisme kerja potensiometer: tegangan keluaran (Vout) sebanding dengan sudut atau jarak perpindahan slider. Ini dinyatakan dengan rumus Vo/Vs = R23/R13."
+  },
+  {
+    topic: "Potensiometer",
+    q: "Rumus tegangan keluaran ideal potensiometer adalah Vo/Vs = R23/R13. Apa yang dimaksud R23?",
+    opts: ["Total resistansi potensiometer","Resistansi dari titik 2 ke titik 3 (posisi slider ke ground)","Resistansi beban eksternal","Resistansi dari titik 1 ke titik 3"],
+    ans: 1,
+    exp: "R23 adalah resistansi antara pin 2 (posisi slider) dan pin 3 (terminal bawah/ground). Rasio R23 terhadap R13 (total resistansi) menentukan proporsi tegangan output."
+  },
+  {
+    topic: "Loading Error",
+    q: "Efek Pembebanan (Loading Error) pada potensiometer terjadi karena...",
+    opts: ["Tegangan sumber tidak stabil","Pemasangan hambatan beban (RL) secara paralel mendistorsi linearitas keluaran","Slider bergerak terlalu cepat","Suhu yang terlalu tinggi merusak elemen resistif"],
+    ans: 1,
+    exp: "Tegangan beban (VL) hanya linier jika hambatan beban (RL) bernilai tak terhingga. Pemasangan RL secara paralel mendistorsi linearitas keluaran, itulah yang disebut Loading Error."
+  },
+  {
+    topic: "Loading Error",
+    q: "Dengan Vs=4V, Rp=500Ω, RL=10kΩ, dan x=0.5, berapakah Loading Error-nya menggunakan rumus Error = Vs × (Rp/RL) × (x² - x³)?",
+    opts: ["0.010 Volt","0.025 Volt","0.050 Volt","0.100 Volt"],
+    ans: 1,
+    exp: "Error = 4 × (500/10000) × (0.5² - 0.5³) = 4 × 0.05 × (0.25 - 0.125) = 4 × 0.05 × 0.125 = 0.025 Volt. Tegangan ini hilang akibat efek pembebanan."
+  },
+  {
+    topic: "Strain Gauge",
+    q: "Prinsip dasar Strain Gauge dalam mengukur deformasi mikro adalah...",
+    opts: ["Perubahan kapasitansi akibat tekanan mekanik","Perubahan resistansi listrik akibat deformasi fisik material","Perubahan induktansi akibat medan magnet eksternal","Perubahan frekuensi resonansi material"],
+    ans: 1,
+    exp: "Strain Gauge bekerja berdasarkan prinsip bahwa tarikan fisik merubah dimensi material, dan perubahan fisik ini menghasilkan perubahan resistansi listrik, dinyatakan dengan ΔR/R = G × ε."
+  },
+  {
+    topic: "Strain Gauge",
+    q: "Dalam rumus Strain Gauge ΔR/R = G × ε, simbol G mewakili...",
+    opts: ["Konduktivitas material","Gauge Factor (faktor penguatan sensor)","Gravitasi bumi","Gradien tegangan"],
+    ans: 1,
+    exp: "G adalah Gauge Factor, yaitu konstanta sensitivitas strain gauge. Nilainya berbeda tiap material: ~2 untuk Foil/Kawat Logam, +100 untuk Semikonduktor Tipe-P, -100 untuk Tipe-N."
+  },
+  {
+    topic: "Strain Gauge",
+    q: "Jika R=100Ω, G=2, dan ε=0.001, berapakah ΔR?",
+    opts: ["0.02 Ω","0.2 Ω","2.0 Ω","20.0 Ω"],
+    ans: 1,
+    exp: "ΔR/R = G × ε → ΔR = R × G × ε = 100 × 2 × 0.001 = 0.2 Ω. Perubahan resistansi yang sangat kecil ini lah yang dideteksi oleh rangkaian Jembatan Wheatstone."
+  },
+  {
+    topic: "Strain Gauge",
+    q: "Manakah yang BUKAN merupakan tipe konstruksi Strain Gauge berdasarkan material?",
+    opts: ["Kawat Logam (Metal Wire)","Foil Logam (Metal Foil)","Semikonduktor","Kapasitor Lempeng"],
+    ans: 3,
+    exp: "Tiga tipe konstruksi Strain Gauge adalah: Kawat Logam (Metal Wire), Foil Logam (Metal Foil), dan Semikonduktor. Kapasitor Lempeng adalah komponen elektronik, bukan tipe strain gauge."
+  },
+  {
+    topic: "Elemen Berpengukur",
+    q: "Strain Gauge yang dipasang pada Batang Kantilever digunakan untuk mengukur...",
+    opts: ["Kompresi gaya horizontal/vertikal","Gaya linier pada titik kontak elemen","Ketegangan dan kompresi dari beban vertikal","Rotasi dan torsi poros"],
+    ans: 2,
+    exp: "Batang Kantilever: Strain gauge dipasang pada batang yang ditumpu satu ujung. Tekukan dari beban vertikal menghasilkan regangan yang dapat mengukur ketegangan dan kompresi."
+  },
+  {
+    topic: "Elemen Berpengukur",
+    q: "Elemen Berpengukur Regangan berbentuk cincin (Ring Structure) cocok untuk mengukur...",
+    opts: ["Gaya linier pada titik kontak","Kompresi gaya horizontal atau vertikal","Torsi rotasional","Perpindahan linear panjang"],
+    ans: 1,
+    exp: "Struktur Cincin: Strain gauge dipasang pada frame cincin. Desain ini optimal untuk mengukur kompresi gaya horizontal maupun vertikal yang diterapkan pada cincin."
+  },
+  {
+    topic: "Transduksi Kapasitif",
+    q: "Rumus kapasitansi pelat sejajar adalah C = (εr × ε0 × A) / d. Manakah yang BENAR tentang Mode Variasi Jarak (d)?",
+    opts: ["Menghasilkan hubungan linier terhadap perpindahan","Mengubah permitivitas efektif material","Menghasilkan hubungan non-linier terhadap perpindahan","Memvariasikan luas area tumpang tindih"],
+    ans: 2,
+    exp: "Mode 1 (Variasi Jarak d): Ketika jarak antar pelat berubah, kapasitansi berubah secara non-linier (C berbanding terbalik dengan d). Inilah masalah yang harus diatasi dengan konfigurasi Push-Pull."
+  },
+  {
+    topic: "Transduksi Kapasitif",
+    q: "Konfigurasi Push-Pull (sistem 3 lempeng) pada sensor kapasitif dikembangkan untuk mengatasi...",
+    opts: ["Masalah interferensi elektromagnetik","Non-linearitas hubungan C vs jarak (d)","Ketidakstabilan tegangan sumber","Keausan kontak mekanik"],
+    ans: 1,
+    exp: "Konfigurasi Push-Pull (3 lempeng) mengatasi non-linearitas: saat pelat tengah bergerak sejauh x, C1 meningkat (d-x) sementara C2 menurun (d+x) secara simetris, sehingga dalam AC Bridge menghasilkan output absolut linier V = a + bx."
+  },
+  {
+    topic: "Transduksi Kapasitif",
+    q: "Pada sistem Push-Pull dengan perpindahan x, formula C2 adalah...",
+    opts: ["C2 = ε₀εᵣA / (d + x)","C2 = ε₀εᵣA / (d - x)","C2 = ε₀εᵣA / d","C2 = ε₀εᵣA × (d - x)"],
+    ans: 1,
+    exp: "Dalam sistem 3 lempeng Push-Pull: C1 = ε₀εᵣA/(d+x) dan C2 = ε₀εᵣA/(d-x). Saat pelat tengah bergerak +x, C2 jaraknya mengecil (d-x) sehingga kapasitansinya meningkat."
+  },
+  {
+    topic: "LVDT",
+    q: "LVDT adalah singkatan dari...",
+    opts: ["Low Voltage Detection Transducer","Linear Variable Differential Transformer","Large Volume Displacement Transmitter","Linear Voltage Divider Technique"],
+    ans: 1,
+    exp: "LVDT = Linear Variable Differential Transformer. Ini adalah sensor perpindahan linier yang menggunakan prinsip transformator diferensial dengan inti magnetik yang bergerak bebas."
+  },
+  {
+    topic: "LVDT",
+    q: "Pada posisi nol (pusat) LVDT, output netto yang dihasilkan adalah...",
+    opts: ["Maksimum positif","Maksimum negatif","Nol Volt","Sama dengan tegangan input primer"],
+    ans: 2,
+    exp: "Prinsip Keseimbangan LVDT: Jika inti berada persis di tengah, tegangan induksi pada kedua kumparan sekunder sama dan berlawanan arah (karena dililit seri oposisi), sehingga Vout = Vs1 - Vs2 = 0 Volt."
+  },
+  {
+    topic: "LVDT",
+    q: "Dua kumparan sekunder LVDT dililit secara 'seri oposisi'. Apa tujuannya?",
+    opts: ["Meningkatkan tegangan output maksimum","Agar output netto adalah selisih tegangan (diferensial) yang sensitif terhadap posisi inti","Mengurangi konsumsi daya","Meningkatkan frekuensi operasi"],
+    ans: 1,
+    exp: "Dengan konfigurasi seri oposisi (dililit berlawanan arah), Vout = Vs1 - Vs2. Ketika inti bergerak, selisih ini menjadi sinyal yang akurat mencerminkan posisi dan arah perpindahan inti."
+  },
+  {
+    topic: "LVDT",
+    q: "Proses demodulasi pada LVDT diperlukan untuk...",
+    opts: ["Meningkatkan frekuensi sinyal AC","Mengubah sinyal AC diferensial menjadi tegangan DC stabil yang unik","Mengurangi noise elektromagnetik","Mengkalibrasi rentang pengukuran sensor"],
+    ans: 1,
+    exp: "Sinyal raw LVDT adalah AC diferensial. Demodulasi Fase (Phase Sensitive Demodulator + Low Pass Filter) diperlukan untuk mengkonversi sinyal ini menjadi tegangan DC stabil yang unik, dimana polaritas menunjukkan arah perpindahan."
+  },
+  {
+    topic: "LVDT",
+    q: "Rentang operasi standar industri LVDT adalah...",
+    opts: ["±0.1mm hingga ±10mm","±2mm hingga ±400mm","±5mm hingga ±5m","±0.01mm hingga ±50mm"],
+    ans: 1,
+    exp: "Spesifikasi industri LVDT: Rentang Operasi ±2mm hingga ±400mm, dengan Akurasi (Error Non-linier) ±0.25%. LVDT dikenal karena keandalan dan akurasinya yang tinggi."
+  },
+  {
+    topic: "Sensor Proximity Induktif",
+    q: "Sensor Proximity Induktif bekerja optimal hanya pada target berbahan...",
+    opts: ["Semua logam konduktif","Logam non-magnetik seperti aluminium","Logam besi (Ferrous) saja","Bahan plastik atau keramik"],
+    ans: 2,
+    exp: "Sensor Proximity Induktif memanfaatkan perubahan induktansi kumparan saat target mendekat, dan ini hanya bekerja optimal pada logam Besi (Ferrous) karena membutuhkan material dengan permeabilitas magnetik tinggi."
+  },
+  {
+    topic: "Sensor Arus Eddy",
+    q: "Keunggulan utama sensor Eddy Current (Arus Pusar) dibanding sensor Induktif adalah...",
+    opts: ["Harga lebih murah","Dapat bekerja pada semua bahan konduktif, termasuk aluminium dan tembaga","Tidak memerlukan sumber daya listrik","Akurasi lebih rendah namun lebih tahan lama"],
+    ans: 1,
+    exp: "Sensor Eddy Current memanfaatkan perubahan impedansi kumparan karena arus pusar yang terinduksi pada objek konduktif. Berbeda dengan sensor induktif, ini berfungsi pada SEMUA bahan konduktif termasuk aluminium dan tembaga."
+  },
+  {
+    topic: "Sensor Proximity Induktif",
+    q: "Aplikasi umum Sensor Proximity Induktif di kehidupan sehari-hari adalah...",
+    opts: ["Deteksi bahan non-magnetik di lini manufaktur","Loop induktif di lampu lalu lintas bawah jalan","Pengukuran posisi piston mesin","Deteksi level cairan dalam tangki"],
+    ans: 1,
+    exp: "Salah satu aplikasi umum Sensor Proximity Induktif adalah loop induktif yang ditanam di bawah jalan pada persimpangan lampu lalu lintas untuk mendeteksi kehadiran kendaraan berbahan besi."
+  },
+  {
+    topic: "Encoder Optik",
+    q: "Komponen utama Encoder Optik yang mengubah cahaya menjadi pulsa digital adalah...",
+    opts: ["Rotating Encoder Disk","Stationary Mask","Photodetector Array","Electronic Signal Board"],
+    ans: 2,
+    exp: "Photodetector (Photodetektor) adalah komponen kunci yang menangkap kilatan cahaya yang melewati celah piringan berputar dan mengubahnya menjadi pulsa digital murni (1s dan 0s)."
+  },
+  {
+    topic: "Encoder Optik",
+    q: "Keunggulan Encoder Optik dalam konversi posisi adalah...",
+    opts: ["Mengkonversi perpindahan fisik langsung ke sinyal digital tanpa konversi A/D tambahan","Harga sangat murah dan tidak memerlukan kalibrasi","Dapat bekerja dalam lingkungan berdebu dan basah","Tidak memerlukan sumber cahaya eksternal"],
+    ans: 0,
+    exp: "Encoder Optik mengkonversi perpindahan rotasi/linier fisik secara langsung menjadi bahasa mesin (digital) tanpa memerlukan konversi A/D tambahan, sehingga lebih presisi dan efisien."
+  },
+  {
+    topic: "Encoder Inkremental vs Absolut",
+    q: "Encoder Inkremental membutuhkan prosedur 'homing' karena...",
+    opts: ["Sinyalnya mudah terganggu interferensi","Kehilangan informasi posisi saat daya padam","Resolusinya terbatas pada 8-bit saja","Hanya bisa berputar satu arah"],
+    ans: 1,
+    exp: "Encoder Inkremental menghitung pulsa dari satu titik referensi awal. Kelemahannya: saat listrik padam, hitungan hilang. Saat dinyalakan kembali, perlu 'homing' (mencari referensi awal) untuk kalibrasi ulang."
+  },
+  {
+    topic: "Encoder Inkremental vs Absolut",
+    q: "Encoder Absolut paling tepat digunakan untuk aplikasi...",
+    opts: ["Motor kecepatan tinggi yang hanya butuh kecepatan putar","Sistem yang mengalami pemadaman daya sering, seperti katup bencana atau teleskop","Penghitungan putaran sederhana tanpa kebutuhan posisi","Sensor kecepatan pada mesin industri standar"],
+    ans: 1,
+    exp: "Encoder Absolut mengeluarkan unique digital word untuk setiap posisi, sehingga posisi aktual tidak hilang saat listrik padam. Ideal untuk: sistem lambat, jeda lama, atau pemadaman daya — seperti Teleskop, Crane, atau Katup Bencana."
+  },
+  {
+    topic: "Encoder Inkremental vs Absolut",
+    q: "Deteksi arah putaran pada Encoder Inkremental dilakukan dengan cara...",
+    opts: ["Membandingkan amplitudo Channel A dan B","Menganalisis fase mana yang memimpin antara Channel A dan B (90° Phase Shift)","Menghitung frekuensi pulsa Channel C (Index/Z)","Mengukur tegangan rata-rata output"],
+    ans: 1,
+    exp: "Encoder Inkremental menggunakan dua channel (A dan B) yang bergeser 90° satu sama lain (quadrature). Arah putaran ditentukan dari fase mana yang memimpin: jika A mendahului B = searah jarum jam, jika B mendahului A = berlawanan."
+  },
+  {
+    topic: "MEMS & Aplikasi",
+    q: "Revolusi MEMS (Micro-Electro-Mechanical Systems) memungkinkan produksi sensor massal karena...",
+    opts: ["Menggunakan bahan semikonduktor eksotis yang mahal","Memanfaatkan teknik fabrikasi silikon IC untuk mencetak ribuan sensor elektromekanis sekaligus (batch fabrication)","Tidak memerlukan proses kalibrasi sama sekali","Sensor dibuat secara manual oleh teknisi terlatih"],
+    ans: 1,
+    exp: "MEMS memanfaatkan teknik fabrikasi silikon IC (yang sama dengan pembuatan chip komputer) untuk mencetak ribuan sensor elektromekanis secara bersamaan (batch fabrication), menghasilkan biaya produksi sangat rendah dengan presisi tinggi."
+  }
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+const STORAGE_KEY = 'si_p12_done';
+let current = 0;
+let answers = new Array(30).fill(null);
+let identity = {};
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+window.onload = () => {
+  document.getElementById('inp-tanggal').valueAsDate = new Date();
+  if (localStorage.getItem(STORAGE_KEY)) {
+    show('blocked');
+  } else {
+    show('identity');
+  }
+};
+
+function show(s) {
+  document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+  document.getElementById('screen-' + s).classList.add('active');
+}
+
+// ── START ─────────────────────────────────────────────────────────────────────
+function startQuiz() {
+  const nama = document.getElementById('inp-nama').value.trim();
+  const nim  = document.getElementById('inp-nim').value.trim();
+  const kls  = document.getElementById('inp-kelas').value.trim();
+  const tgl  = document.getElementById('inp-tanggal').value;
+  if (!nama || !nim || !kls || !tgl) { alert('Mohon lengkapi semua data terlebih dahulu.'); return; }
+  identity = { nama, nim, kelas: kls, tanggal: tgl };
+  show('quiz');
+  renderQ();
+}
+
+// ── RENDER QUESTION ───────────────────────────────────────────────────────────
+function renderQ() {
+  const q = questions[current];
+  document.getElementById('qNum').textContent = 'SOAL ' + String(current + 1).padStart(2, '0');
+  document.getElementById('qTopic').textContent = q.topic;
+  document.getElementById('qText').textContent = q.q;
+
+  const opts = document.getElementById('qOptions');
+  opts.innerHTML = '';
+  const labels = ['A', 'B', 'C', 'D'];
+  q.opts.forEach((o, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-label">${labels[i]}</span><span>${o}</span>`;
+    btn.onclick = () => selectAnswer(i);
+    if (answers[current] !== null) {
+      btn.disabled = true;
+      if (i === q.ans) btn.classList.add('correct');
+      if (i === answers[current] && answers[current] !== q.ans) btn.classList.add('wrong');
+    }
+    opts.appendChild(btn);
+  });
+
+  const fb = document.getElementById('qFeedback');
+  if (answers[current] !== null) {
+    const correct = answers[current] === q.ans;
+    fb.className = 'feedback-box show ' + (correct ? 'correct-fb' : 'wrong-fb');
+    fb.innerHTML = `<strong>${correct ? '✓ Benar!' : '✗ Salah!'}</strong>${q.exp}`;
+  } else {
+    fb.className = 'feedback-box';
+    fb.innerHTML = '';
+  }
+
+  updateNav();
+  updateProgress();
+}
+
+function selectAnswer(i) {
+  if (answers[current] !== null) return;
+  answers[current] = i;
+  renderQ();
+}
+
+function navigate(dir) {
+  const next = current + dir;
+  if (dir === 1 && current === 29) { showResult(); return; }
+  if (next < 0 || next > 29) return;
+  current = next;
+  renderQ();
+}
+
+function updateNav() {
+  document.getElementById('btnPrev').disabled = current === 0;
+  const btnNext = document.getElementById('btnNext');
+  if (current === 29) {
+    const allAnswered = answers.every(a => a !== null);
+    btnNext.textContent = 'Selesai ✓';
+    btnNext.disabled = !allAnswered;
+  } else {
+    btnNext.textContent = 'Berikutnya →';
+    btnNext.disabled = false;
+  }
+  const correct = answers.filter((a, i) => a === questions[i].ans).length;
+  document.getElementById('scoreChip').textContent = `✓ ${correct} benar`;
+}
+
+function updateProgress() {
+  const answered = answers.filter(a => a !== null).length;
+  const pct = (answered / 30) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = answered + ' / 30';
+}
+
+// ── RESULT ────────────────────────────────────────────────────────────────────
+function showResult() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ identity, answers, date: new Date().toISOString() }));
+
+  const correct = answers.filter((a, i) => a === questions[i].ans).length;
+  const wrong = 30 - correct;
+  const score = Math.round((correct / 30) * 100);
+
+  let grade, gradeClass;
+  if (score >= 85) { grade = 'A'; gradeClass = 'A'; }
+  else if (score >= 70) { grade = 'B'; gradeClass = 'B'; }
+  else if (score >= 60) { grade = 'C'; gradeClass = 'C'; }
+  else if (score >= 50) { grade = 'D'; gradeClass = 'D'; }
+  else { grade = 'E'; gradeClass = 'E'; }
+
+  document.getElementById('resGrade').textContent = grade;
+  document.getElementById('resGrade').className = 'result-grade ' + gradeClass;
+  document.getElementById('resScore').textContent = score;
+  document.getElementById('resPct').textContent = score + '%';
+  document.getElementById('resCorrect').textContent = correct;
+  document.getElementById('resWrong').textContent = wrong;
+  document.getElementById('resPctStat').textContent = score + '%';
+
+  const tglFormatted = new Date(identity.tanggal).toLocaleDateString('id-ID', { day:'2-digit', month:'long', year:'numeric' });
+  document.getElementById('resIdentity').innerHTML =
+    `<span>Nama</span>${identity.nama}<br>` +
+    `<span>NIM</span>${identity.nim}<br>` +
+    `<span>Kelas</span>${identity.kelas}<br>` +
+    `<span>Tanggal</span>${tglFormatted}`;
+
+  const reviewList = document.getElementById('reviewList');
+  reviewList.innerHTML = '';
+  questions.forEach((q, i) => {
+    const isCorrect = answers[i] === q.ans;
+    const labels = ['A', 'B', 'C', 'D'];
+    const div = document.createElement('div');
+    div.className = 'review-item ' + (isCorrect ? 'r-correct' : 'r-wrong');
+    div.innerHTML = `<div class="r-q">${i+1}. ${q.q}</div>
+      <div class="r-ans">
+        Jawaban Anda: <span class="${isCorrect ? 'ok' : 'bad'}">${labels[answers[i]]}. ${q.opts[answers[i]]}</span>
+        ${!isCorrect ? `<br>Jawaban Benar: <span class="ok">${labels[q.ans]}. ${q.opts[q.ans]}</span>` : ''}
+      </div>`;
+    reviewList.appendChild(div);
+  });
+
+  show('result');
+}
+
+// ── PDF EXPORT ────────────────────────────────────────────────────────────────
+async function exportPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const W = 210, M = 18;
+  let y = 0;
+
+  const addPage = () => { doc.addPage(); y = 20; };
+  const checkY = (needed) => { if (y + needed > 270) addPage(); };
+
+  const correct = answers.filter((a, i) => a === questions[i].ans).length;
+  const score = Math.round((correct / 30) * 100);
+  let grade;
+  if (score >= 85) grade = 'A';
+  else if (score >= 70) grade = 'B';
+  else if (score >= 60) grade = 'C';
+  else if (score >= 50) grade = 'D';
+  else grade = 'E';
+
+  // Header
+  doc.setFillColor(13, 27, 42);
+  doc.rect(0, 0, W, 42, 'F');
+  doc.setFillColor(232, 96, 28);
+  doc.rect(0, 40, W, 3, 'F');
+
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(16);
+  doc.text('SISTEM INSTRUMENTASI — PERTEMUAN 12', M, 14);
+  doc.setFontSize(11);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(140, 170, 200);
+  doc.text('Transduser Elektromekanis | Universitas Bina Sarana Informatika', M, 22);
+  doc.setTextColor(76, 201, 240);
+  doc.setFontSize(9);
+  doc.text('BUKTI PENGERJAAN KUIS DIGITAL', M, 33);
+
+  y = 56;
+
+  // Identity box
+  doc.setFillColor(22, 35, 54);
+  doc.roundedRect(M, y, W - 2*M, 48, 3, 3, 'F');
+  doc.setDrawColor(76, 201, 240);
+  doc.setLineWidth(0.5);
+  doc.roundedRect(M, y, W - 2*M, 48, 3, 3, 'S');
+
+  doc.setTextColor(76, 201, 240);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8);
+  doc.text('DATA MAHASISWA', M + 6, y + 8);
+
+  const fields = [
+    ['Nama', identity.nama],
+    ['NIM', identity.nim],
+    ['Kelas', identity.kelas],
+    ['Tanggal', new Date(identity.tanggal).toLocaleDateString('id-ID', {day:'2-digit',month:'long',year:'numeric'})]
+  ];
+  doc.setFontSize(10);
+  fields.forEach(([lbl, val], i) => {
+    const col = i < 2 ? M + 6 : M + (W - 2*M)/2 + 4;
+    const row = i < 2 ? y + 16 + (i * 12) : y + 16 + ((i-2) * 12);
+    doc.setTextColor(140, 170, 200);
+    doc.setFont('helvetica', 'normal');
+    doc.text(lbl + ':', col, row);
+    doc.setTextColor(240, 244, 248);
+    doc.setFont('helvetica', 'bold');
+    doc.text(val, col + 22, row);
+  });
+  y += 58;
+
+  // Score block
+  doc.setFillColor(22, 35, 54);
+  doc.roundedRect(M, y, W - 2*M, 44, 3, 3, 'F');
+  doc.setDrawColor(232, 96, 28);
+  doc.roundedRect(M, y, W - 2*M, 44, 3, 3, 'S');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(36);
+  doc.setTextColor(232, 96, 28);
+  doc.text(grade, M + 10, y + 28);
+
+  doc.setFontSize(13);
+  doc.setTextColor(240, 244, 248);
+  doc.text('NILAI: ' + score + '/100', M + 32, y + 17);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(11);
+  doc.setTextColor(140, 170, 200);
+  doc.text(`Benar: ${correct} soal  |  Salah: ${30 - correct} soal  |  Total: 30 soal`, M + 32, y + 28);
+  const tsCetak = new Date().toLocaleString('id-ID');
+  doc.setFontSize(8);
+  doc.text('Dicetak: ' + tsCetak, M + 32, y + 38);
+  y += 54;
+
+  // Review
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9);
+  doc.setTextColor(76, 201, 240);
+  checkY(10);
+  doc.text('DETAIL JAWABAN', M, y);
+  y += 6;
+
+  const labels = ['A', 'B', 'C', 'D'];
+  questions.forEach((q, i) => {
+    const isCorrect = answers[i] === q.ans;
+    const needed = 28;
+    checkY(needed);
+
+    doc.setFillColor(isCorrect ? 20 : 40, isCorrect ? 60 : 20, isCorrect ? 35 : 25);
+    doc.roundedRect(M, y, W - 2*M, needed - 2, 2, 2, 'F');
+    doc.setDrawColor(isCorrect ? 46 : 231, isCorrect ? 204 : 76, isCorrect ? 113 : 60);
+    doc.setLineWidth(0.4);
+    doc.rect(M, y, 3, needed - 2, 'F');
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    doc.setTextColor(isCorrect ? 46 : 231, isCorrect ? 204 : 76, isCorrect ? 113 : 76);
+    doc.text(`${i+1}. ${isCorrect ? '✓' : '✗'}`, M + 5, y + 7);
+
+    doc.setTextColor(220, 230, 240);
+    doc.setFontSize(8);
+    doc.setFont('helvetica', 'normal');
+    const qLines = doc.splitTextToSize(q.q, W - 2*M - 18);
+    doc.text(qLines[0], M + 15, y + 7);
+
+    doc.setTextColor(150, 175, 200);
+    doc.setFontSize(7.5);
+    doc.text(`Jawaban Anda: ${labels[answers[i]]}. ${q.opts[answers[i]]}`, M + 5, y + 15);
+    if (!isCorrect) {
+      doc.setTextColor(46, 204, 113);
+      doc.text(`Jawaban Benar: ${labels[q.ans]}. ${q.opts[q.ans]}`, M + 5, y + 22);
+    }
+    y += needed + 1;
+  });
+
+  // Footer
+  checkY(12);
+  doc.setFillColor(13, 27, 42);
+  doc.rect(0, 282, W, 15, 'F');
+  doc.setTextColor(100, 130, 160);
+  doc.setFontSize(7);
+  doc.setFont('helvetica', 'normal');
+  doc.text('Sistem Instrumentasi — Pertemuan 12 | Universitas Bina Sarana Informatika | Dokumen ini dibuat otomatis oleh sistem kuis digital.', M, 289);
+
+  const safe = (identity.nama || 'mahasiswa').replace(/[^a-zA-Z0-9]/g, '_');
+  doc.save(`Hasil_Kuis_SI_P12_${safe}.pdf`);
+}
+</script>
+</body>
+</html>
